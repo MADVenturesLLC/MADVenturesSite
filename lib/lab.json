@@ -1,0 +1,74 @@
+[
+  {
+    "id": "financial",
+    "name": "OperisIQ Financial",
+    "category": "Fintech & Ops",
+    "stage": "In Development",
+    "summary": "Financial intelligence for personal and LLC operations.",
+    "detail": "We’re connecting bank accounts to a spending ledger so it’s easier to see what’s been paid and what’s still due.",
+    "focus": "The Lab build keeps personal and business records strictly separate, from bank sync to upcoming obligations."
+  },
+  {
+    "id": "jarvis",
+    "name": "MAD Jarvis",
+    "category": "AI & Systems",
+    "stage": "Internal Lab",
+    "summary": "A self-hosted AI command center with voice and live vision.",
+    "detail": "Voice input from multiple providers and live vision come together on a holographic Command Canvas. Proactive alerts bring changes to our attention.",
+    "focus": "The self-upgrade pipeline runs in a sandbox, keeping proposed changes isolated from the working system."
+  },
+  {
+    "id": "social",
+    "name": "Red Social Room",
+    "category": "Media & Music",
+    "stage": "Internal Lab",
+    "summary": "A studio for creative agency content and client approvals.",
+    "detail": "Style DNA and Hook Lab help shape ideas for carousels and vertical 9:16 Reels.",
+    "focus": "A shareable review lets a client see the work and approve it before publication."
+  },
+  {
+    "id": "research",
+    "name": "MAD Research Lab",
+    "category": "AI & Systems",
+    "stage": "Internal Lab",
+    "summary": "A clean room for turning patterns across builds into original software designs.",
+    "detail": "We use retrieval-augmented generation (RAG) to bring related ideas from different builds together for comparison.",
+    "focus": "The studio helps us isolate the underlying patterns, remix them, and sketch an original software architecture."
+  },
+  {
+    "id": "crate",
+    "name": "MAD Crate DJ",
+    "category": "Media & Music",
+    "stage": "Internal Lab",
+    "summary": "A workstation for large Serato DJ libraries and audio tags.",
+    "detail": "Editing tags should leave the DJ’s work intact. The workstation checks cue and beatgrid data byte for byte after an edit.",
+    "focus": "A harmonic transition finder helps a DJ look for tracks in compatible keys across the library."
+  },
+  {
+    "id": "gridiron",
+    "name": "MAD Edge & MAD Fantasy Gridiron",
+    "category": "Sports & Interactive",
+    "stage": "Internal Lab",
+    "summary": "Sports pricing intelligence and fantasy football projections.",
+    "detail": "MAD Edge tracks how sports prices move and compares earlier prices with the closing line.",
+    "focus": "MAD Fantasy Gridiron uses the math behind Vegas lines to grade fantasy football projections."
+  },
+  {
+    "id": "dominion",
+    "name": "Dominion: Modern Front",
+    "category": "Sports & Interactive",
+    "stage": "In Development",
+    "summary": "An original real-time strategy game in isometric 3D.",
+    "detail": "We’re building the isometric world in Three.js. A deterministic simulation advances the game at a fixed 20 Hz.",
+    "focus": "With the same starting conditions and the same sequence of commands, the simulation produces the same sequence of game states."
+  },
+  {
+    "id": "media",
+    "name": "MADVentures Media",
+    "category": "Media & Music",
+    "stage": "Internal Lab",
+    "summary": "A short-form video studio for Chatdidwhatclips.",
+    "detail": "We’re building a workspace for choosing a moment from a longer video and cutting it into a short clip.",
+    "focus": "The publishing workflow covers Instagram Reels, TikTok, and YouTube Shorts."
+  }
+]

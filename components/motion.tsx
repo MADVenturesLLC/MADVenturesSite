@@ -1,27 +1,18 @@
 "use client";
 
 import { motion, type Variants } from "motion/react";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useMotionPermission } from "./motion-permission";
 
 /**
- * Motion primitives.
- *
- * Two rules govern everything here:
- *  1. `useMotionPermission()` gates every animation. On initial visit, OS
- *     reduced-motion defaults motion to off, while an explicit visitor choice
- *     via the footer control ("on" / "paused") takes precedence; whenever motion
- *     is disallowed, components render and settle in their final state
- *     immediately.
- *  2. Nothing that carries meaning is ever hidden at `opacity: 0`. Text stays
- *     visible in the DOM at every scroll position without waiting on JS.
- *
- * All movement is transform-only.
+ * The exported page and the paused state always use the final position.
+ * Explicit keyframes let Motion play after hydration without first masking
+ * text or leaving a hidden starting state if JS is interrupted.
  */
-
 const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
+const viewport = { once: true, margin: "0px 0px -4% 0px" } as const;
+const settle = { y: 0, transition: { duration: 0 } };
 
-/** Settle upward gently on scroll into view without ever hiding content. */
 export function Reveal({
   children,
   delay = 0,
@@ -38,36 +29,19 @@ export function Reveal({
   const { allowed } = useMotionPermission();
   const Cmp = motion[as];
 
-  if (!allowed) {
-    return (
-      <Cmp
-        className={className}
-        initial={false}
-        animate={{ y: 0 }}
-        transition={{ duration: 0 }}
-      >
-        {children}
-      </Cmp>
-    );
-  }
-
   return (
     <Cmp
       className={className}
-      initial={{ y }}
-      whileInView={{ y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 0.65, ease: EASE_OUT_EXPO, delay }}
+      initial={false}
+      animate={settle}
+      whileInView={allowed ? { y: [y, 0], transition: { duration: .7, ease: EASE_OUT_EXPO, delay } } : undefined}
+      viewport={viewport}
     >
       {children}
     </Cmp>
   );
 }
 
-/**
- * Container for a staggered sequence. Children should be <RevealItem> or a
- * motion element with the item variants.
- */
 export function RevealGroup({
   children,
   className,
@@ -82,39 +56,23 @@ export function RevealGroup({
   const { allowed } = useMotionPermission();
   const Cmp = motion[as];
 
-  if (!allowed) {
-    return (
-      <Cmp
-        className={className}
-        initial={false}
-        animate="visible"
-        variants={{ visible: { transition: { staggerChildren: 0 } } }}
-        transition={{ duration: 0 }}
-      >
-        {children}
-      </Cmp>
-    );
-  }
-
   return (
     <Cmp
       className={className}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      variants={{ visible: { transition: { staggerChildren: stagger } } }}
+      initial={false}
+      animate="still"
+      whileInView={allowed ? "enter" : undefined}
+      viewport={viewport}
+      variants={{ enter: { transition: { staggerChildren: stagger } } }}
     >
       {children}
     </Cmp>
   );
 }
 
-export const revealItemVariants: Variants = {
-  hidden: { y: 12 },
-  visible: {
-    y: 0,
-    transition: { duration: 0.6, ease: EASE_OUT_EXPO },
-  },
+const itemVariants: Variants = {
+  still: settle,
+  enter: { y: [16, 0], transition: { duration: .72, ease: EASE_OUT_EXPO } },
 };
 
 export function RevealItem({
@@ -126,76 +84,37 @@ export function RevealItem({
   className?: string;
   as?: "div" | "li" | "article";
 }) {
-  const { allowed } = useMotionPermission();
   const Cmp = motion[as];
-
-  if (!allowed) {
-    return (
-      <Cmp
-        className={className}
-        initial={false}
-        animate={{ y: 0 }}
-        transition={{ duration: 0 }}
-      >
-        {children}
-      </Cmp>
-    );
-  }
-
   return (
-    <Cmp className={className} variants={revealItemVariants}>
+    <Cmp className={className} variants={itemVariants}>
       {children}
     </Cmp>
   );
 }
 
-/**
- * Opening-statement reveal.
- *
- * The text never moves out of its own box and default state is fully visible.
- * A clip-path mask reveals it top-down once motion permission is confirmed.
- */
-export function StatementReveal({
-  text,
-  className,
-}: {
-  text: string;
-  className?: string;
-}) {
+export function StatementReveal({ text, className }: { text: string; className?: string }) {
   const { allowed } = useMotionPermission();
-  const [armed, setArmed] = useState(false);
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setArmed(allowed));
-    return () => cancelAnimationFrame(frame);
-  }, [allowed]);
-
   return (
-    <span
+    <motion.span
       className={className}
-      data-armed={armed && allowed ? "true" : undefined}
+      initial={false}
+      animate={allowed ? { y: [10, 0], transition: { duration: .8, ease: EASE_OUT_EXPO } } : settle}
     >
       {text}
-    </span>
+    </motion.span>
   );
 }
 
-/** A hairline that draws in from the left when scrolled into view. */
 export function DrawRule({ className }: { className?: string }) {
   const { allowed } = useMotionPermission();
-
-  if (!allowed) return <hr className={className ?? "rule"} />;
-
   return (
     <motion.hr
       className={className ?? "rule"}
-      initial={{ scaleX: 0 }}
-      whileInView={{ scaleX: 1 }}
-      viewport={{ once: true }}
+      initial={false}
+      animate={{ scaleX: 1, transition: { duration: 0 } }}
+      whileInView={allowed ? { scaleX: [0, 1], transition: { duration: 1.1, ease: EASE_OUT_EXPO } } : undefined}
+      viewport={viewport}
       style={{ transformOrigin: "left" }}
-      transition={{ duration: 1.1, ease: EASE_OUT_EXPO }}
     />
   );
 }
-
-export { EASE_OUT_EXPO };

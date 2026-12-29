@@ -2,7 +2,7 @@
 /**
  * MAD Ventures company site — structural, brand, and regression checks.
  *
- * Runs against the Next.js App Router source, not the retired static build.
+ * Runs against the Next.js App Router source and its static export.
  * Groups:
  *   1. Required files and the approved brand tokens.
  *   2. Portfolio integrity: four ventures, consistent stages, single source.
@@ -45,7 +45,10 @@ function stripComments(src) {
 
 /* -- 1. Required files ---------------------------------------------------- */
 
+const labFiles = ["lib/lab.json", "components/lab.tsx", "components/lab-figure.tsx"];
 const required = [
+  ...labFiles,
+  "COPY.md",
   "package.json",
   "next.config.ts",
   "tsconfig.json",
@@ -53,6 +56,7 @@ const required = [
   "app/layout.tsx",
   "app/page.tsx",
   "app/globals.css",
+  "app/lab.css",
   "app/not-found.tsx",
   "app/what-we-do/page.tsx",
   "app/approach/page.tsx",
@@ -61,6 +65,9 @@ const required = [
   "app/companies/[venture]/page.tsx",
   "components/site-header.tsx",
   "components/site-footer.tsx",
+  "components/stage-3d.tsx",
+  "components/stage-instrument.ts",
+  "public/stage-still.webp",
   "components/motion.tsx",
   "components/motion-permission.tsx",
   "components/concept-example.tsx",
@@ -346,6 +353,7 @@ const collapsed = (src) => stripComments(src).replace(/\s+/g, " ");
 
 const framingHits = [];
 for (const file of [
+  ...labFiles,
   "app/page.tsx",
   "app/layout.tsx",
   "app/what-we-do/page.tsx",
@@ -454,6 +462,7 @@ const REMOVED = [
 ];
 
 const SHIPPED = [
+  ...labFiles.map((path) => [path, "MADVentures Lab"]),
   ["app/page.tsx", "homepage"],
   ["app/layout.tsx", "layout metadata"],
   ["app/what-we-do/page.tsx", "/what-we-do"],
@@ -567,6 +576,49 @@ if (slugs.some((slug) => /red-?social-?room/i.test(slug))) {
 }
 ok("Red Social Room is not listed as a venture initiative");
 
+// The Lab is a separate index of work in progress. Check the exported HTML,
+// including closed disclosures, without counting the serialized React payload.
+{
+  const builds = JSON.parse(read("lib/lab.json"));
+  const copy = read("COPY.md").split(/\r?\n/);
+  const html = read("out/index.html").match(/<section[^>]* id="lab"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+  const entries = [...html.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)];
+  const categories = ["AI & Systems", "Fintech & Ops", "Media & Music", "Sports & Interactive"];
+  const documented = copy.slice(copy.indexOf("MADVentures Lab"), copy.indexOf("Software initiatives in development"))
+    .filter(Boolean).map((line) => line.replace(/^#+ /, "")).join(" ");
+  const plainText = (markup) => markup.replace(/<[^>]+>/g, " ").replaceAll("&amp;", "&").replace(/\s+/g, " ").trim();
+  if (!documented || plainText(html) !== documented) {
+    fail("Lab: exported heading, filters and build copy must match COPY.md in reading order");
+  }
+  const filters = [...html.matchAll(/<label>([\s\S]*?)<\/label>/g)].map(([, label]) => plainText(label));
+  if (filters.join("|") !== ["All", ...categories].join("|")) fail("Lab: expected All and four category filters");
+  if (builds.length !== 8 || entries.length !== 8 ||
+      new Set(builds.map((b) => b.name)).size !== 8 || new Set(builds.map((b) => b.id)).size !== 8) {
+    fail("Lab: expected eight distinct builds in the static export");
+  }
+  if (/<a\b|\b(?:href|src)=/i.test(html)) fail("Lab: keep private tools unlinked");
+  if (/\blocalhost\b|\b127\.0\.0\.1\b|\.ts\.net\b|ssh:\/\/|https?:\/\/|api[_ -]?key/i.test(read("lib/lab.json"))) {
+    fail("Lab: possible private connection details in public data");
+  }
+  for (const category of categories) {
+    if (!builds.some((b) => b.category === category)) fail(`Lab: empty category ${category}`);
+  }
+  for (const [index, build] of builds.entries()) {
+    const entry = (entries[index]?.[1] ?? "").replace(/<[^>]+>/g, "\n").replaceAll("&amp;", "&").split("\n");
+    if (!categories.includes(build.category)) fail(`Lab: unknown category for ${build.name}`);
+    if (!["In Development", "Internal Lab"].includes(build.stage) ||
+        (build.name === "Red Social Room" && build.stage !== "Internal Lab")) {
+      fail(`Lab: invalid status for ${build.name}`);
+    }
+    for (const field of ["name", "category", "stage", "summary", "detail", "focus"]) {
+      if (!build[field] || !entry.includes(build[field]) || !copy.includes(build[field])) {
+        fail(`Lab: ${build.name} ${field} missing or inconsistent in COPY.md or out/index.html`);
+      }
+    }
+  }
+  ok("Lab: eight static build disclosures, documented copy, internal status and no tool links");
+}
+
 /* -- 4b. Credential attribution ----------------------------------------- */
 
 /*
@@ -607,6 +659,7 @@ const ATTRIBUTIONS = [
 ];
 
 const CRED_SCOPE = [
+  ...labFiles.map((path) => [path, "MADVentures Lab"]),
   ["app/page.tsx", "homepage"],
   ["app/what-we-do/page.tsx", "/what-we-do"],
   ["app/approach/page.tsx", "/approach"],
@@ -767,6 +820,135 @@ if (scopeHits.length) {
   ok("homepage opening stays inside IMPLEVRA's documented readiness scope");
 }
 
+/* -- 4z. Entity structured data ------------------------------------------ */
+
+/*
+  Other organizations use the name "MAD Ventures". The homepage carries one
+  schema.org graph that identifies this company. It is checked in the built
+  HTML, because that is what a crawler reads.
+
+  The key lists are allowlists on purpose. A new property (employee count,
+  funding, address, another profile link) is a new public claim and must fail
+  here until it is confirmed and added deliberately.
+*/
+{
+  const html = read("out/index.html");
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  const meta = (attr, key) =>
+    (html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`)) || [])[1];
+  const canonical = (html.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
+
+  let graph = null;
+  if (blocks.length !== 1) {
+    fail(`structured data: expected one JSON-LD block in out/index.html, found ${blocks.length}`);
+  } else {
+    try {
+      graph = JSON.parse(blocks[0][1]);
+    } catch (err) {
+      fail(`structured data: JSON-LD does not parse (${err.message})`);
+    }
+  }
+
+  if (graph) {
+    const nodes = graph["@graph"] || [];
+    const org = nodes.find((n) => n["@type"] === "Organization");
+    const site = nodes.find((n) => n["@type"] === "WebSite");
+    const LEGAL = "MAD Ventures Holdings LLC";
+    const ALLOWED = {
+      Organization: ["@type", "@id", "name", "legalName", "alternateName", "url", "description", "disambiguatingDescription", "founder", "sameAs"],
+      WebSite: ["@type", "@id", "name", "url", "description", "inLanguage", "publisher"],
+    };
+    const OWNED_PROFILES = ["https://github.com/MADVenturesLLC"];
+
+    if (graph["@context"] !== "https://schema.org") fail("structured data: @context must be https://schema.org");
+    if (nodes.length !== 2 || !org || !site) {
+      fail("structured data: the graph must hold exactly one Organization and one WebSite");
+    } else {
+      for (const node of [org, site]) {
+        for (const key of Object.keys(node)) {
+          if (!ALLOWED[node["@type"]].includes(key)) {
+            fail(`structured data: unconfirmed ${node["@type"]} property "${key}"`);
+          }
+        }
+      }
+      if (org.legalName !== LEGAL) fail(`structured data: legalName must be "${LEGAL}"`);
+      if (org.name !== "MAD Ventures Holdings") fail("structured data: Organization name changed");
+      if (org.founder?.["@type"] !== "Person" || org.founder?.name !== "Michael Daley" || Object.keys(org.founder).length !== 2) {
+        fail("structured data: founder must be the Person name only");
+      }
+      for (const profile of org.sameAs || []) {
+        if (!OWNED_PROFILES.includes(profile)) fail(`structured data: sameAs lists an unconfirmed profile: ${profile}`);
+      }
+      if (org["@id"] !== `${canonical}#organization`) fail("structured data: Organization @id is not on the canonical URL");
+      if (site.publisher?.["@id"] !== org["@id"]) fail("structured data: WebSite publisher does not reference the Organization");
+      for (const [label, value] of [["Organization url", org.url], ["WebSite url", site.url], ["og:url", meta("property", "og:url")]]) {
+        if (value !== canonical) fail(`structured data: ${label} (${value}) differs from the canonical URL (${canonical})`);
+      }
+      const description = meta("name", "description");
+      for (const [label, value] of [
+        ["Organization description", org.description],
+        ["WebSite description", site.description],
+        ["og:description", meta("property", "og:description")],
+        ["twitter:description", meta("name", "twitter:description")],
+      ]) {
+        if (value !== description) fail(`structured data: ${label} differs from the meta description`);
+      }
+      for (const [label, value] of [["WebSite name", site.name], ["og:site_name", meta("property", "og:site_name")]]) {
+        if (value !== LEGAL) fail(`structured data: ${label} must be "${LEGAL}"`);
+      }
+      // Values only: the JSON-LD keywords themselves begin with "@".
+      const orgValues = Object.values(org).flat().map((v) => (typeof v === "string" ? v : Object.values(v).join(" "))).join(" ");
+      if (/\S@\S|\d{3}[-.\s]\d{3,4}|\bstreet\b|\bsuite\b/i.test(orgValues)) {
+        fail("structured data: Organization carries an email, phone number, or street address");
+      }
+      ok("structured data: one Organization and WebSite, confirmed properties only, matching canonical and metadata");
+    }
+  }
+}
+
+/* -- 4y. Per-page social cards -------------------------------------------- */
+
+/*
+  A page that sets no Open Graph data inherits the homepage's, so every
+  subpage once announced the homepage URL, title and description to anything
+  that unfurls a link. Each built page's card must describe that page.
+*/
+{
+  const pages = locs.map((loc) => {
+    const path = loc.replace("https://www.madventuresholdings.com", "");
+    return [loc, `out${path}index.html`];
+  });
+  let cardFailures = 0;
+  const check = (file, label, actual, expected) => {
+    if (actual !== expected) {
+      cardFailures += 1;
+      fail(`${file}: ${label} is "${actual}", expected "${expected}"`);
+    }
+  };
+  const tags = (html) => ({
+    title: (html.match(/<title>([^<]*)<\/title>/) || [])[1],
+    description: (html.match(/<meta name="description" content="([^"]*)"/) || [])[1],
+    canonical: (html.match(/<link rel="canonical" href="([^"]*)"/) || [])[1],
+    og: (key) => (html.match(new RegExp(`<meta property="og:${key}" content="([^"]*)"`)) || [])[1],
+    twitter: (key) => (html.match(new RegExp(`<meta name="twitter:${key}" content="([^"]*)"`)) || [])[1],
+  });
+  for (const [loc, file] of pages) {
+    const t = tags(read(file));
+    check(file, "canonical", t.canonical, loc);
+    check(file, "og:url", t.og("url"), loc);
+    check(file, "og:title", t.og("title"), t.title);
+    check(file, "twitter:title", t.twitter("title"), t.title);
+    check(file, "og:description", t.og("description"), t.description);
+    check(file, "twitter:description", t.twitter("description"), t.description);
+    check(file, "og:site_name", t.og("site_name"), "MAD Ventures Holdings LLC");
+  }
+  const missing = tags(read("out/404.html"));
+  check("out/404.html", "og:url", missing.og("url"), undefined);
+  check("out/404.html", "og:title", missing.og("title"), missing.title);
+  check("out/404.html", "twitter:title", missing.twitter("title"), missing.title);
+  if (!cardFailures) ok(`social cards on ${pages.length} pages match their own canonical URL, title and description; 404 carries no og:url`);
+}
+
 /* -- 5b. 404 hygiene ------------------------------------------------------ */
 
 const notFound = read("app/not-found.tsx");
@@ -825,8 +1007,8 @@ function stripDisclaimers(src) {
 }
 
 for (const file of shipped) {
-  if (!file.endsWith(".tsx")) continue;
   const rel = relative(root, file);
+  if (!file.endsWith(".tsx") && rel !== "lib/lab.json") continue;
   if (rel.startsWith("migration-reference")) continue;
   const src = readFileSync(file, "utf8");
   const scannable = stripDisclaimers(stripComments(src));

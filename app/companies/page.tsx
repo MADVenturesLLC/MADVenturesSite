@@ -3,12 +3,13 @@ import Link from "next/link";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { Tilt } from "@/components/tilt";
 import { VENTURES, ventureHref } from "@/lib/portfolio";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Software We're Developing",
   description: `The software initiatives MAD Ventures Holdings LLC is developing: ${VENTURES.map((v) => v.name).join(", ")}. Each states its current stage plainly.`,
-  alternates: { canonical: "/companies/" },
-};
+  path: "/companies/",
+});
 
 /**
  * Software index. The route stays /companies/ so existing links hold; the

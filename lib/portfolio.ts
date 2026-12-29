@@ -155,6 +155,31 @@ export const SITE = {
 };
 
 /**
+ * Entity identity for structured data (schema.org JSON-LD).
+ *
+ * Other, unrelated organizations use the name "MAD Ventures". This block gives
+ * search engines and directories one unambiguous record of who this site
+ * belongs to. Every value is already public on this site or is the company's
+ * own GitHub organization. Do not add headcount, funding, revenue, addresses,
+ * or profile links that the Founder has not confirmed as owned.
+ */
+export const ENTITY = {
+  /** Registered legal name. Identical to the footer and the title suffix. */
+  legalName: SITE.name,
+  /** The legal name without its entity suffix. */
+  name: "MAD Ventures Holdings",
+  /** Spellings people search for, including the GitHub organization handle. */
+  alternateNames: ["MAD Ventures", "MADVentures", "MADVentures LLC"],
+  /** The homepage canonical URL, trailing slash included. */
+  url: `${SITE.origin}/`,
+  founder: "Michael Daley",
+  /** Owned profiles only. One entry per profile the company controls. */
+  sameAs: ["https://github.com/MADVenturesLLC"],
+  disambiguation:
+    "MAD Ventures Holdings LLC is an independent software company founded by Michael Daley, with its official website at www.madventuresholdings.com. It is not affiliated with investment firms or other organizations that use the name MAD Ventures.",
+} as const;
+
+/**
  * Operating motion. The homepage visual renders this; it is deliberately not a
  * process strip and not an org chart.
  */
