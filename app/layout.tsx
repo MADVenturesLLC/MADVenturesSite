@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { Stage3D } from "@/components/stage-3d";
 import { MotionPermission } from "@/components/motion-permission";
 import { SITE } from "@/lib/portfolio";
+import { entityGraphJson } from "@/lib/structured-data";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -63,6 +64,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: entityGraphJson() }}
+        />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

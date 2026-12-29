@@ -820,6 +820,92 @@ if (scopeHits.length) {
   ok("homepage opening stays inside IMPLEVRA's documented readiness scope");
 }
 
+/* -- 4z. Entity structured data ------------------------------------------ */
+
+/*
+  Other organizations use the name "MAD Ventures". The homepage carries one
+  schema.org graph that identifies this company. It is checked in the built
+  HTML, because that is what a crawler reads.
+
+  The key lists are allowlists on purpose. A new property (employee count,
+  funding, address, another profile link) is a new public claim and must fail
+  here until it is confirmed and added deliberately.
+*/
+{
+  const html = read("out/index.html");
+  const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  const meta = (attr, key) =>
+    (html.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)"`)) || [])[1];
+  const canonical = (html.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
+
+  let graph = null;
+  if (blocks.length !== 1) {
+    fail(`structured data: expected one JSON-LD block in out/index.html, found ${blocks.length}`);
+  } else {
+    try {
+      graph = JSON.parse(blocks[0][1]);
+    } catch (err) {
+      fail(`structured data: JSON-LD does not parse (${err.message})`);
+    }
+  }
+
+  if (graph) {
+    const nodes = graph["@graph"] || [];
+    const org = nodes.find((n) => n["@type"] === "Organization");
+    const site = nodes.find((n) => n["@type"] === "WebSite");
+    const LEGAL = "MAD Ventures Holdings LLC";
+    const ALLOWED = {
+      Organization: ["@type", "@id", "name", "legalName", "alternateName", "url", "description", "disambiguatingDescription", "founder", "sameAs"],
+      WebSite: ["@type", "@id", "name", "url", "description", "inLanguage", "publisher"],
+    };
+    const OWNED_PROFILES = ["https://github.com/MADVenturesLLC"];
+
+    if (graph["@context"] !== "https://schema.org") fail("structured data: @context must be https://schema.org");
+    if (nodes.length !== 2 || !org || !site) {
+      fail("structured data: the graph must hold exactly one Organization and one WebSite");
+    } else {
+      for (const node of [org, site]) {
+        for (const key of Object.keys(node)) {
+          if (!ALLOWED[node["@type"]].includes(key)) {
+            fail(`structured data: unconfirmed ${node["@type"]} property "${key}"`);
+          }
+        }
+      }
+      if (org.legalName !== LEGAL) fail(`structured data: legalName must be "${LEGAL}"`);
+      if (org.name !== "MAD Ventures Holdings") fail("structured data: Organization name changed");
+      if (org.founder?.["@type"] !== "Person" || org.founder?.name !== "Michael Daley" || Object.keys(org.founder).length !== 2) {
+        fail("structured data: founder must be the Person name only");
+      }
+      for (const profile of org.sameAs || []) {
+        if (!OWNED_PROFILES.includes(profile)) fail(`structured data: sameAs lists an unconfirmed profile: ${profile}`);
+      }
+      if (org["@id"] !== `${canonical}#organization`) fail("structured data: Organization @id is not on the canonical URL");
+      if (site.publisher?.["@id"] !== org["@id"]) fail("structured data: WebSite publisher does not reference the Organization");
+      for (const [label, value] of [["Organization url", org.url], ["WebSite url", site.url], ["og:url", meta("property", "og:url")]]) {
+        if (value !== canonical) fail(`structured data: ${label} (${value}) differs from the canonical URL (${canonical})`);
+      }
+      const description = meta("name", "description");
+      for (const [label, value] of [
+        ["Organization description", org.description],
+        ["WebSite description", site.description],
+        ["og:description", meta("property", "og:description")],
+        ["twitter:description", meta("name", "twitter:description")],
+      ]) {
+        if (value !== description) fail(`structured data: ${label} differs from the meta description`);
+      }
+      for (const [label, value] of [["WebSite name", site.name], ["og:site_name", meta("property", "og:site_name")]]) {
+        if (value !== LEGAL) fail(`structured data: ${label} must be "${LEGAL}"`);
+      }
+      // Values only: the JSON-LD keywords themselves begin with "@".
+      const orgValues = Object.values(org).flat().map((v) => (typeof v === "string" ? v : Object.values(v).join(" "))).join(" ");
+      if (/\S@\S|\d{3}[-.\s]\d{3,4}|\bstreet\b|\bsuite\b/i.test(orgValues)) {
+        fail("structured data: Organization carries an email, phone number, or street address");
+      }
+      ok("structured data: one Organization and WebSite, confirmed properties only, matching canonical and metadata");
+    }
+  }
+}
+
 /* -- 5b. 404 hygiene ------------------------------------------------------ */
 
 const notFound = read("app/not-found.tsx");

@@ -48,6 +48,7 @@ paths against the Pages preview before production release.
 | public/ | Brand assets, robots, sitemap and Pages redirects |
 | scripts/verify.mjs | Content and structural regression checks |
 | content/ | Internal withheld-claim record; not published assets |
+| docs/ | Internal references; [entity and brand disambiguation pack](docs/entity-disambiguation.md) |
 | DESIGN.md | Every visual decision: color, type, spacing, components, page compositions, and the review checklist |
 | COPY.md | Every word the site publishes, page by page; the site uses this text verbatim |
 

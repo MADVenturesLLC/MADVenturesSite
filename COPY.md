@@ -71,6 +71,8 @@ Browser title: MAD Ventures Holdings LLC | Software that helps companies work be
 
 Search description: MAD Ventures develops software that helps people understand what matters, make clearer decisions, and move work forward.
 
+Structured data (read by search engines on every page, not displayed): MAD Ventures Holdings LLC is an independent software company founded by Michael Daley, with its official website at www.madventuresholdings.com. It is not affiliated with investment firms or other organizations that use the name MAD Ventures.
+
 MAD
 
 VENTURES
