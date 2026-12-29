@@ -3,12 +3,13 @@ import Link from "next/link";
 import { Tilt } from "@/components/tilt";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { INTERNAL_PLATFORMS, SITE, VENTURES } from "@/lib/portfolio";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "What We Do",
   description: SITE.mission,
-  alternates: { canonical: "/what-we-do/" },
-};
+  path: "/what-we-do/",
+});
 
 const AREAS = [
   {

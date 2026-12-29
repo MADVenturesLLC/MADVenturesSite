@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SITE } from "@/lib/portfolio";
 
 /**
  * A 404 must not be indexed, and must not inherit the homepage canonical —
  * that would tell search engines this is a duplicate of `/`.
  */
+const title = `Page not found | ${SITE.name}`;
+
+/*
+  The cards are restated without a URL for the same reason: left unset, they
+  inherit the homepage's og:url, title and description.
+*/
 export const metadata: Metadata = {
   title: "Page not found",
   robots: { index: false, follow: true },
   alternates: { canonical: null },
+  openGraph: { type: "website", siteName: SITE.name, title, description: SITE.mission },
+  twitter: { card: "summary_large_image", title, description: SITE.mission },
 };
 
 export default function NotFound() {

@@ -906,6 +906,49 @@ if (scopeHits.length) {
   }
 }
 
+/* -- 4y. Per-page social cards -------------------------------------------- */
+
+/*
+  A page that sets no Open Graph data inherits the homepage's, so every
+  subpage once announced the homepage URL, title and description to anything
+  that unfurls a link. Each built page's card must describe that page.
+*/
+{
+  const pages = locs.map((loc) => {
+    const path = loc.replace("https://www.madventuresholdings.com", "");
+    return [loc, `out${path}index.html`];
+  });
+  let cardFailures = 0;
+  const check = (file, label, actual, expected) => {
+    if (actual !== expected) {
+      cardFailures += 1;
+      fail(`${file}: ${label} is "${actual}", expected "${expected}"`);
+    }
+  };
+  const tags = (html) => ({
+    title: (html.match(/<title>([^<]*)<\/title>/) || [])[1],
+    description: (html.match(/<meta name="description" content="([^"]*)"/) || [])[1],
+    canonical: (html.match(/<link rel="canonical" href="([^"]*)"/) || [])[1],
+    og: (key) => (html.match(new RegExp(`<meta property="og:${key}" content="([^"]*)"`)) || [])[1],
+    twitter: (key) => (html.match(new RegExp(`<meta name="twitter:${key}" content="([^"]*)"`)) || [])[1],
+  });
+  for (const [loc, file] of pages) {
+    const t = tags(read(file));
+    check(file, "canonical", t.canonical, loc);
+    check(file, "og:url", t.og("url"), loc);
+    check(file, "og:title", t.og("title"), t.title);
+    check(file, "twitter:title", t.twitter("title"), t.title);
+    check(file, "og:description", t.og("description"), t.description);
+    check(file, "twitter:description", t.twitter("description"), t.description);
+    check(file, "og:site_name", t.og("site_name"), "MAD Ventures Holdings LLC");
+  }
+  const missing = tags(read("out/404.html"));
+  check("out/404.html", "og:url", missing.og("url"), undefined);
+  check("out/404.html", "og:title", missing.og("title"), missing.title);
+  check("out/404.html", "twitter:title", missing.twitter("title"), missing.title);
+  if (!cardFailures) ok(`social cards on ${pages.length} pages match their own canonical URL, title and description; 404 carries no og:url`);
+}
+
 /* -- 5b. 404 hygiene ------------------------------------------------------ */
 
 const notFound = read("app/not-found.tsx");

@@ -4,13 +4,14 @@ import { Tilt } from "@/components/tilt";
 import { DrawRule, Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { DEVELOPMENT_STAGES, FOCUS_AREAS } from "@/lib/portfolio";
 import { ProblemField } from "@/components/problem-field";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Our Approach",
   description:
     "How MAD Ventures develops software: from a real operational problem, to a product people can use, to the discipline required to expand it honestly.",
-  alternates: { canonical: "/approach/" },
-};
+  path: "/approach/",
+});
 
 /**
  * Approach. Layout follows DESIGN.md: three stages as rows, the method figure

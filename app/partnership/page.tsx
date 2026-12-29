@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Tilt } from "@/components/tilt";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { PARTNERSHIP_PATHS, SITE } from "@/lib/portfolio";
+import { pageMetadata } from "@/lib/page-metadata";
 
 /*
   The paths heading used to hardcode "Four ways in" while the list held three,
@@ -14,12 +15,12 @@ const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six"] as c
 const pathCount = PARTNERSHIP_PATHS.length;
 const pathCountWord = NUMBER_WORDS[pathCount] ?? String(pathCount);
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Partnership",
   description:
     "MAD Ventures welcomes conversations with people and organizations looking to solve meaningful problems through software.",
-  alternates: { canonical: "/partnership/" },
-};
+  path: "/partnership/",
+});
 
 /**
  * Partnership. Layout follows DESIGN.md: the paths are rows, and the contact

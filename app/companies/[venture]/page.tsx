@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Tilt } from "@/components/tilt";
 import { Reveal } from "@/components/motion";
-import { SITE, VENTURES, getVenture, ventureHref } from "@/lib/portfolio";
+import { VENTURES, getVenture, ventureHref } from "@/lib/portfolio";
+import { pageMetadata } from "@/lib/page-metadata";
 import { ConceptExample } from "@/components/concept-example";
 
 export function generateStaticParams() {
@@ -19,12 +20,11 @@ export async function generateMetadata({
   const { venture } = await params;
   const v = getVenture(venture);
   if (!v) return {};
-  return {
+  return pageMetadata({
     title: v.name,
     description: v.lede,
-    alternates: { canonical: `/companies/${v.slug}/` },
-    openGraph: { title: v.name, description: v.lede, url: `${SITE.origin}/companies/${v.slug}/` },
-  };
+    path: ventureHref(v.slug),
+  });
 }
 
 /*
