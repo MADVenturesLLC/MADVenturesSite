@@ -2,7 +2,7 @@
 /**
  * MAD Ventures company site — structural, brand, and regression checks.
  *
- * Runs against the Next.js App Router source, not the retired static build.
+ * Runs against the Next.js App Router source and its static export.
  * Groups:
  *   1. Required files and the approved brand tokens.
  *   2. Portfolio integrity: four ventures, consistent stages, single source.
@@ -45,7 +45,10 @@ function stripComments(src) {
 
 /* -- 1. Required files ---------------------------------------------------- */
 
+const labFiles = ["lib/lab.json", "components/lab.tsx", "components/lab-figure.tsx"];
 const required = [
+  ...labFiles,
+  "COPY.md",
   "package.json",
   "next.config.ts",
   "tsconfig.json",
@@ -53,6 +56,7 @@ const required = [
   "app/layout.tsx",
   "app/page.tsx",
   "app/globals.css",
+  "app/lab.css",
   "app/not-found.tsx",
   "app/what-we-do/page.tsx",
   "app/approach/page.tsx",
@@ -61,6 +65,9 @@ const required = [
   "app/companies/[venture]/page.tsx",
   "components/site-header.tsx",
   "components/site-footer.tsx",
+  "components/stage-3d.tsx",
+  "components/stage-instrument.ts",
+  "public/stage-still.webp",
   "components/motion.tsx",
   "components/motion-permission.tsx",
   "components/concept-example.tsx",
@@ -346,6 +353,7 @@ const collapsed = (src) => stripComments(src).replace(/\s+/g, " ");
 
 const framingHits = [];
 for (const file of [
+  ...labFiles,
   "app/page.tsx",
   "app/layout.tsx",
   "app/what-we-do/page.tsx",
@@ -454,6 +462,7 @@ const REMOVED = [
 ];
 
 const SHIPPED = [
+  ...labFiles.map((path) => [path, "MADVentures Lab"]),
   ["app/page.tsx", "homepage"],
   ["app/layout.tsx", "layout metadata"],
   ["app/what-we-do/page.tsx", "/what-we-do"],
@@ -567,6 +576,49 @@ if (slugs.some((slug) => /red-?social-?room/i.test(slug))) {
 }
 ok("Red Social Room is not listed as a venture initiative");
 
+// The Lab is a separate index of work in progress. Check the exported HTML,
+// including closed disclosures, without counting the serialized React payload.
+{
+  const builds = JSON.parse(read("lib/lab.json"));
+  const copy = read("COPY.md").split(/\r?\n/);
+  const html = read("out/index.html").match(/<section[^>]* id="lab"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+  const entries = [...html.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)];
+  const categories = ["AI & Systems", "Fintech & Ops", "Media & Music", "Sports & Interactive"];
+  const documented = copy.slice(copy.indexOf("MADVentures Lab"), copy.indexOf("Software initiatives in development"))
+    .filter(Boolean).map((line) => line.replace(/^#+ /, "")).join(" ");
+  const plainText = (markup) => markup.replace(/<[^>]+>/g, " ").replaceAll("&amp;", "&").replace(/\s+/g, " ").trim();
+  if (!documented || plainText(html) !== documented) {
+    fail("Lab: exported heading, filters and build copy must match COPY.md in reading order");
+  }
+  const filters = [...html.matchAll(/<label>([\s\S]*?)<\/label>/g)].map(([, label]) => plainText(label));
+  if (filters.join("|") !== ["All", ...categories].join("|")) fail("Lab: expected All and four category filters");
+  if (builds.length !== 8 || entries.length !== 8 ||
+      new Set(builds.map((b) => b.name)).size !== 8 || new Set(builds.map((b) => b.id)).size !== 8) {
+    fail("Lab: expected eight distinct builds in the static export");
+  }
+  if (/<a\b|\b(?:href|src)=/i.test(html)) fail("Lab: keep private tools unlinked");
+  if (/\blocalhost\b|\b127\.0\.0\.1\b|\.ts\.net\b|ssh:\/\/|https?:\/\/|api[_ -]?key/i.test(read("lib/lab.json"))) {
+    fail("Lab: possible private connection details in public data");
+  }
+  for (const category of categories) {
+    if (!builds.some((b) => b.category === category)) fail(`Lab: empty category ${category}`);
+  }
+  for (const [index, build] of builds.entries()) {
+    const entry = (entries[index]?.[1] ?? "").replace(/<[^>]+>/g, "\n").replaceAll("&amp;", "&").split("\n");
+    if (!categories.includes(build.category)) fail(`Lab: unknown category for ${build.name}`);
+    if (!["In Development", "Internal Lab"].includes(build.stage) ||
+        (build.name === "Red Social Room" && build.stage !== "Internal Lab")) {
+      fail(`Lab: invalid status for ${build.name}`);
+    }
+    for (const field of ["name", "category", "stage", "summary", "detail", "focus"]) {
+      if (!build[field] || !entry.includes(build[field]) || !copy.includes(build[field])) {
+        fail(`Lab: ${build.name} ${field} missing or inconsistent in COPY.md or out/index.html`);
+      }
+    }
+  }
+  ok("Lab: eight static build disclosures, documented copy, internal status and no tool links");
+}
+
 /* -- 4b. Credential attribution ----------------------------------------- */
 
 /*
@@ -607,6 +659,7 @@ const ATTRIBUTIONS = [
 ];
 
 const CRED_SCOPE = [
+  ...labFiles.map((path) => [path, "MADVentures Lab"]),
   ["app/page.tsx", "homepage"],
   ["app/what-we-do/page.tsx", "/what-we-do"],
   ["app/approach/page.tsx", "/approach"],
@@ -825,8 +878,8 @@ function stripDisclaimers(src) {
 }
 
 for (const file of shipped) {
-  if (!file.endsWith(".tsx")) continue;
   const rel = relative(root, file);
+  if (!file.endsWith(".tsx") && rel !== "lib/lab.json") continue;
   if (rel.startsWith("migration-reference")) continue;
   const src = readFileSync(file, "utf8");
   const scannable = stripDisclaimers(stripComments(src));

@@ -37,6 +37,7 @@ export function SiteFooter() {
           </div>
           <div>
             <p className="label">Software</p>
+            <Link href="/#lab">MADVentures Lab</Link>
             <Link href="/companies/">What we&rsquo;re building</Link>
           </div>
           <div>

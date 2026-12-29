@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { SITE } from "@/lib/portfolio";
 
 const NAV = [
   { href: "/what-we-do/", label: "What We Do" },
+  { href: "/#lab", label: "Lab" },
   { href: "/companies/", label: "Software" },
   { href: "/approach/", label: "Approach" },
   { href: "/#about", label: "About" },
@@ -14,59 +15,43 @@ const NAV = [
 ] as const;
 
 function isActive(pathname: string, href: string): boolean {
-  if (href.endsWith("#about")) return false;
+  if (href.includes("#")) return false;
   return pathname === href || pathname === href.replace(/\/$/, "");
 }
 
 export function SiteHeader() {
   const pathname = usePathname();
 
-  /*
-    Open state is DERIVED, not synced. We record which route the menu was
-    opened on; the moment navigation changes the route the menu is closed. This
-    closes the menu on navigation without a setState-in-effect, which React 19
-    flags because it causes a cascading render.
-  */
-  const [openedOn, setOpenedOn] = useState<string | null>(null);
-  const open = openedOn === pathname;
-  const setOpen = useCallback(
-    (next: boolean) => setOpenedOn(next ? pathname : null),
-    [pathname],
-  );
+  const menu = useRef<HTMLDetailsElement>(null);
+
+  // The native disclosure also works before hydration. Route changes remount
+  // it, while same-page destinations need to close it explicitly.
+  function closeMenu() {
+    if (menu.current?.open) menu.current.open = false;
+  }
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
-    const onChange = (e: MediaQueryListEvent) => {
-      if (e.matches) setOpen(false);
-    };
-    desktop.addEventListener("change", onChange);
-    return () => desktop.removeEventListener("change", onChange);
-  }, [setOpen]);
-
-  useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        document.getElementById("mobile-nav-trigger")?.focus();
+      if (e.key === "Escape" && menu.current?.open) {
+        closeMenu();
+        menu.current.querySelector("summary")?.focus();
       }
     };
-    const onPointer = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (
-        !document.getElementById("mobile-nav")?.contains(target) &&
-        !document.getElementById("mobile-nav-trigger")?.contains(target)
-      ) {
-        setOpen(false);
-      }
+    const onOutside = (e: Event) => {
+      if (e.target instanceof Node && !menu.current?.contains(e.target)) closeMenu();
     };
+    desktop.addEventListener("change", closeMenu);
     document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("pointerdown", onOutside);
+    document.addEventListener("focusin", onOutside);
     return () => {
+      desktop.removeEventListener("change", closeMenu);
       document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("pointerdown", onOutside);
+      document.removeEventListener("focusin", onOutside);
     };
-  }, [open, setOpen]);
+  }, []);
 
   return (
     <header className="site-header">
@@ -101,50 +86,38 @@ export function SiteHeader() {
         </nav>
 
         <Link href="/partnership/" className="text-link site-header__cta">
-          Start a conversation
+          Start a conversation <span className="arrow" aria-hidden="true">↗</span>
         </Link>
 
-        <button
-          id="mobile-nav-trigger"
-          className="site-header__toggle"
-          type="button"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          aria-label={open ? "Close menu" : "Open menu"}
-          onClick={() => setOpen(!open)}
-        >
-          <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
-            {open ? (
-              <path d="M5 5l10 10M15 5L5 15" strokeLinecap="square" />
-            ) : (
-              <path d="M3 6h14M3 10h14M3 14h14" strokeLinecap="square" />
-            )}
-          </svg>
-        </button>
+        <details key={pathname} className="site-header__menu" ref={menu}>
+          <summary id="mobile-nav-trigger" className="site-header__toggle" aria-controls="mobile-nav">
+            <span className="visually-hidden menu-open">Open menu</span>
+            <span className="visually-hidden menu-close">Close menu</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <path className="menu-open" d="M3 6h14M3 10h14M3 14h14" />
+              <path className="menu-close" d="M5 5l10 10M15 5L5 15" />
+            </svg>
+          </summary>
+          <nav id="mobile-nav" className="mobile-nav" aria-label="Mobile">
+            <div className="shell mobile-nav__inner">
+              {NAV.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="mobile-nav__link"
+                  onClick={closeMenu}
+                  aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <Link href="/partnership/" className="btn btn-primary mobile-nav__cta" onClick={closeMenu}>
+                Start a conversation
+              </Link>
+            </div>
+          </nav>
+        </details>
       </div>
-
-      <nav
-        id="mobile-nav"
-        className="mobile-nav"
-        aria-label="Mobile"
-        hidden={!open}
-      >
-        <div className="shell mobile-nav__inner">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="mobile-nav__link"
-              aria-current={isActive(pathname, item.href) ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
-          <Link href="/partnership/" className="btn btn-primary mobile-nav__cta">
-            Start a conversation
-          </Link>
-        </div>
-      </nav>
     </header>
   );
 }

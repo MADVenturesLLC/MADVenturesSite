@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 /**
  * Global motion state.
@@ -18,6 +18,7 @@ import { useEffect, useState } from "react";
 
 const KEY = "mad-motion";
 type Preference = "on" | "paused";
+const Permission = createContext<boolean | null>(null);
 let memoryPreference: Preference | null = null;
 
 function readStored(): Preference | null {
@@ -46,9 +47,9 @@ export function setMotionPaused(paused: boolean) {
   window.dispatchEvent(new CustomEvent("mad-motion-change", { detail: !paused }));
 }
 
-export function useMotionPermission() {
-  const [allowed, setAllowed] = useState(false);
-  const [ready, setReady] = useState(false);
+/** Resolve once for the whole page, including the stage and every panel. */
+export function MotionPermission({ children }: { children: ReactNode }) {
+  const [allowed, setAllowed] = useState<boolean | null>(null);
 
   useEffect(() => {
     const resolve = () => {
@@ -56,7 +57,6 @@ export function useMotionPermission() {
       const next =
         stored === "on" ? true : stored === "paused" ? false : !prefersReducedMotion();
       setAllowed(next);
-      setReady(true);
       document.documentElement.dataset.motion = next ? "on" : "paused";
     };
 
@@ -70,7 +70,12 @@ export function useMotionPermission() {
     };
   }, []);
 
-  return { allowed, ready };
+  return <Permission.Provider value={allowed}>{children}</Permission.Provider>;
+}
+
+export function useMotionPermission() {
+  const permission = useContext(Permission);
+  return { allowed: permission === true, ready: permission !== null };
 }
 
 /**

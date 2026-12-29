@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Lab } from "@/components/lab";
 import { Reveal, RevealGroup, RevealItem, StatementReveal } from "@/components/motion";
 import { Tilt } from "@/components/tilt";
 import { INTERNAL_PLATFORMS, SITE, VALUES, VENTURES, ventureHref } from "@/lib/portfolio";
@@ -43,23 +44,25 @@ export default function HomePage() {
 
             <Reveal delay={0.12} className="mast__side">
               <Tilt className="mast__console" max={4}>
-              <p className="lead mast__sub">
-                Software that helps people understand what matters, decide clearly,
-                and move work forward.
-              </p>
-              <div className="actions">
-                <Link href="/companies/" className="btn btn-primary">
-                  See what we&rsquo;re building <span className="arrow" aria-hidden="true">&rarr;</span>
-                </Link>
-                <Link href="/partnership/" className="text-link">
-                  Start a conversation <span className="arrow" aria-hidden="true">&rarr;</span>
-                </Link>
-              </div>
+                <p className="lead mast__sub">
+                  Software that helps people understand what matters, decide clearly,
+                  and move work forward.
+                </p>
+                <div className="actions">
+                  <a href="#lab" className="btn btn-primary">
+                    Explore the Lab <span className="arrow arrow--down" aria-hidden="true">&darr;</span>
+                  </a>
+                  <Link href="/partnership/" className="text-link">
+                    Start a conversation <span className="arrow" aria-hidden="true">&rarr;</span>
+                  </Link>
+                </div>
               </Tilt>
             </Reveal>
           </div>
         </div>
       </section>
+
+      <Lab />
 
       {/* The four initiatives, one spatial module each. */}
       <section className="modules-band" aria-labelledby="initiatives-heading">
@@ -199,10 +202,11 @@ export default function HomePage() {
       </section>
 
       {/* The invitation. One CTA intent. */}
-      <section className="section section--rule" aria-labelledby="invite-heading">
+      <section className="section section--rule invite" aria-labelledby="invite-heading">
         <div className="shell">
           <div className="split">
             <Reveal>
+              <p className="label label-accent label--flag">Contact MAD Ventures</p>
               <h2 id="invite-heading" className="t-heading">
                 Have a problem software could help solve?
               </h2>

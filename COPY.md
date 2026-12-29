@@ -3,12 +3,17 @@
 Every word the site publishes, page by page. This file is the copy source: the
 site must use this text verbatim and add none of its own.
 
-How this file was made: on 2026-11-15 the text was lifted from the site already
-in this repository, by reading the rendered pages of a local build. Nothing was
-written for this file. It includes the Red Social Room sentence approved on
-2026-11-15 and three lines reworded the same day so they stay true with Red
-Social Room listed. The Founder approved those three lines on 2026-11-16, and
-renamed one heading the same day (see "Reworded lines" at the end).
+The original copy came from the rendered pages of a local build on 2026-11-15.
+It includes the Red Social Room sentence approved on that date and three lines
+reworded the same day so they stay true with Red Social Room listed.
+The Founder approved those three lines on 2026-11-16 and renamed one heading
+the same day (see "Reworded lines" at the end).
+
+The MADVentures Lab section documents the eight active builds described for this
+revision. Lab entries describe development work, including internal tools. They
+do not expand the four public initiatives or promise availability. In particular,
+the Lab entry for OperisIQ Financial covers personal and LLC work. The public
+OperisIQ Financials initiative keeps its existing personal finance scope.
 
 Conventions:
 
@@ -22,14 +27,18 @@ Conventions:
 
 ## Shared: header
 
+- Skip to content
 - MAD Ventures
 - Holdings LLC
 - What We Do
+- Lab
 - Software
 - Approach
 - About
 - Partnership
 - Start a conversation
+- Open menu
+- Close menu
 
 ---
 
@@ -38,12 +47,15 @@ Conventions:
 - MAD Ventures
 - Holdings LLC
 - Develops software that helps people understand what matters, decide clearly, and move work forward.
+- Motion
 - Play motion
+- Pause motion
 - Company
 - What We Do
 - Approach
 - About
 - Software
+- MADVentures Lab
 - What we’re building
 - Connect
 - Partnership
@@ -67,9 +79,123 @@ VENTURES
 
 Software that helps people understand what matters, decide clearly, and move work forward.
 
+Explore the Lab
+
 Start a conversation
 
-See what we’re building
+MADVentures Lab
+
+#### What we’re building
+
+These builds are in development or for internal use only.
+
+Filter builds by category
+
+All
+
+AI & Systems
+
+Fintech & Ops
+
+Media & Music
+
+Sports & Interactive
+
+Fintech & Ops
+
+OperisIQ Financial
+
+Financial intelligence for personal and LLC operations.
+
+In Development
+
+We’re connecting bank accounts to a spending ledger so it’s easier to see what’s been paid and what’s still due.
+
+The Lab build keeps personal and business records strictly separate, from bank sync to upcoming obligations.
+
+AI & Systems
+
+MAD Jarvis
+
+A self-hosted AI command center with voice and live vision.
+
+Internal Lab
+
+Voice input from multiple providers and live vision come together on a holographic Command Canvas. Proactive alerts bring changes to our attention.
+
+The self-upgrade pipeline runs in a sandbox, keeping proposed changes isolated from the working system.
+
+Media & Music
+
+Red Social Room
+
+A studio for creative agency content and client approvals.
+
+Internal Lab
+
+Style DNA and Hook Lab help shape ideas for carousels and vertical 9:16 Reels.
+
+A shareable review lets a client see the work and approve it before publication.
+
+AI & Systems
+
+MAD Research Lab
+
+A clean room for turning patterns across builds into original software designs.
+
+Internal Lab
+
+We use retrieval-augmented generation (RAG) to bring related ideas from different builds together for comparison.
+
+The studio helps us isolate the underlying patterns, remix them, and sketch an original software architecture.
+
+Media & Music
+
+MAD Crate DJ
+
+A workstation for large Serato DJ libraries and audio tags.
+
+Internal Lab
+
+Editing tags should leave the DJ’s work intact. The workstation checks cue and beatgrid data byte for byte after an edit.
+
+A harmonic transition finder helps a DJ look for tracks in compatible keys across the library.
+
+Sports & Interactive
+
+MAD Edge & MAD Fantasy Gridiron
+
+Sports pricing intelligence and fantasy football projections.
+
+Internal Lab
+
+MAD Edge tracks how sports prices move and compares earlier prices with the closing line.
+
+MAD Fantasy Gridiron uses the math behind Vegas lines to grade fantasy football projections.
+
+Sports & Interactive
+
+Dominion: Modern Front
+
+An original real-time strategy game in isometric 3D.
+
+In Development
+
+We’re building the isometric world in Three.js. A deterministic simulation advances the game at a fixed 20 Hz.
+
+With the same starting conditions and the same sequence of commands, the simulation produces the same sequence of game states.
+
+Media & Music
+
+MADVentures Media
+
+A short-form video studio for Chatdidwhatclips.
+
+Internal Lab
+
+We’re building a workspace for choosing a moment from a longer video and cutting it into a short clip.
+
+The publishing workflow covers Instagram Reels, TikTok, and YouTube Shorts.
 
 Software initiatives in development
 
@@ -160,6 +286,8 @@ Internal initiative
 Creates the company’s social content in one place, from image to caption to platform-sized export.
 
 Internal tools for our own work. They are not venture initiatives, and nothing about their current state is presented as a product or a customer-facing capability.
+
+Contact MAD Ventures
 
 #### Have a problem software could help solve?
 
